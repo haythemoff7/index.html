@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<meta name="theme-color" content="#0A0F1E"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<title>QuitPath</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#0A0F1E;--surface:#111827;--card:#111827;--border:#1e293b;--border2:#334155;
+  --text:#E2E8F0;--muted:#64748B;--dim:#475569;--deep:#0D1526;
+  --orange:#FF6B35;--cyan:#00D9FF;--green:#4ADE80;--purple:#A78BFA;--red:#EF4444;
+  --r:16px;--r-sm:10px;--r-lg:20px;
+}
+html,body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  -webkit-font-smoothing:antialiased;min-height:100vh;overscroll-behavior:none}
+button{cursor:pointer;font-family:inherit;border:none;background:none;color:inherit}
+input,textarea,select{font-family:inherit;outline:none}
+input[type=range]{-webkit-appearance:none;appearance:none;height:8px;border-radius:4px;cursor:pointer;width:100%}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;
+  background:#fff;cursor:pointer;box-shadow:0 0 8px rgba(0,217,255,.5);border:2px solid rgba(255,255,255,.2)}
+input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none}
+input[type=number]{-moz-appearance:textfield}
+::-webkit-scrollbar{width:3px}::-webkit-scrollbar-thumb{background:#334155;border-radius:2px}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%,100%{opacity:.5;transform:scale(1)}50%{opacity:1;transform:scale(1.06)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.fade{animation:fadeIn .25s ease both}
+.card{background:var(--card);border-radius:var(--r);border:1px solid var(--border);padding:20px}
+.btn-primary{display:block;width:100%;padding:14px;border-radius:var(--r-sm);font-size:15px;font-weight:700;
+  color:#fff;background:linear-gradient(135deg,var(--orange),var(--cyan));cursor:pointer;border:none;
+  font-family:inherit;transition:opacity .2s,transform .1s}
+.btn-primary:active{transform:scale(.98);opacity:.9}
+.btn-primary:disabled{opacity:.35;cursor:not-allowed}
+.btn-ghost{display:block;width:100%;padding:14px;border-radius:var(--r-sm);font-size:15px;font-weight:600;
+  color:var(--text);background:transparent;cursor:pointer;border:1px solid var(--border2);font-family:inherit}
+.input{width:100%;background:rgba(30,41,59,.6);border:1px solid var(--border2);border-radius:var(--r-sm);
+  padding:10px 12px;color:var(--text);font-size:14px;transition:border-color .2s}
+.input:focus{border-color:rgba(0,217,255,.5)}
+.label{display:block;font-size:12px;font-weight:600;color:#94A3B8;margin-bottom:6px}
+.hint{font-size:11px;color:var(--muted);margin-bottom:6px;margin-top:-2px}
+#app{max-width:520px;margin:0 auto;padding:24px 16px 110px}
+nav{position:fixed;bottom:0;left:0;right:0;background:rgba(13,21,38,.96);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border-top:1px solid var(--border);z-index:100;display:none}
+nav .inner{max-width:520px;margin:0 auto;display:flex}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;
+  padding:10px 4px 10px;position:relative;font-size:9px;font-weight:600;
+  color:var(--muted);transition:color .2s}
+nav button.active{color:#fff}
+nav button.active::before{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);
+  width:22px;height:3px;background:var(--cyan);border-radius:0 0 3px 3px}
+nav button .icon{font-size:19px;transition:transform .2s}
+nav button.active .icon{transform:scale(1.1)}
+nav button .dot{position:absolute;top:9px;right:calc(50% - 12px);width:7px;height:7px;
+  background:var(--orange);border-radius:50%}
+.safe-bottom{height:env(safe-area-inset-bottom,0px)}
+/* Stat cards */
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat-card{background:var(--card);border-radius:var(--r);border:1px solid var(--border);padding:16px;
+  border-left-width:4px}
+/* Counter */
+.counter-wrap{display:flex;align-items:center;justify-content:center;gap:16px}
+.counter-btn{width:48px;height:48px;border-radius:10px;background:#1e293b;border:1px solid var(--border2);
+  font-size:26px;font-weight:700;color:#fff;display:flex;align-items:center;justify-content:center;
+  transition:background .15s;flex-shrink:0}
+.counter-btn:active{background:#334155}
+.counter-val{font-size:42px;font-weight:800;color:#fff;font-variant-numeric:tabular-nums;
+  min-width:70px;text-align:center}
+.counter-lbl{font-size:11px;color:var(--muted);margin-top:2px}
+/* Section block */
+.section-block{background:var(--card);border-radius:var(--r);border:1px solid var(--border);padding:20px}
+/* Progress bar */
+.prog-track{height:6px;background:#1e293b;border-radius:3px;overflow:hidden}
+.prog-fill{height:100%;border-radius:3px;transition:width .6s ease}
+/* Badge */
+.badge{display:inline-block;font-size:10px;font-weight:600;padding:3px 8px;border-radius:20px}
+/* Mini stats row */
+.mini-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.mini-stat{background:var(--card);border-radius:var(--r-sm);padding:12px;text-align:center}
+/* Tabs header */
+.page-title{font-size:22px;font-weight:800;color:#fff;margin-bottom:4px}
+.page-sub{font-size:13px;color:var(--muted)}
+/* Section label */
+.section-label{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;
+  letter-spacing:.8px;margin-bottom:10px}
+/* Milestone */
+.milestone{background:var(--card);border-radius:var(--r);border:1px solid var(--border);
+  padding:16px 16px 16px 20px;position:relative;border-left-width:4px;transition:opacity .3s}
+/* Achievement badge card */
+.achv-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.achv-card{background:var(--card);border-radius:var(--r);border:1px solid var(--border);padding:14px}
+/* Setup dots */
+.step-dots{display:flex;gap:6px;justify-content:center;margin-bottom:24px}
+.step-dot{height:4px;border-radius:2px;transition:all .3s}
+/* Streak ring */
+#streak-ring-wrap{display:flex;flex-direction:column;align-items:center;padding:24px 0}
+canvas{display:block}
+/* Chart canvas wrapper */
+.chart-wrap{position:relative;width:100%;overflow:hidden}
+/* iOS safe bottom */
+nav .safe-bottom{height:max(env(safe-area-inset-bottom,0px),0px)}
+/* Action row */
+.action-row{display:flex;align-items:center;gap:12px;padding:12px;border-radius:10px;
+  width:100%;text-align:left;cursor:pointer;transition:background .2s;border:1px solid var(--border2)}
+</style>
+</head>
+<body>
+<div id="root">
+  <div id="loading" style="display:flex;align-items:center;justify-content:center;min-height:100vh">
+    <div style="text-align:center">
+      <div style="font-size:40px;margin-bottom:12px">🌬️</div>
+      <div style="color:var(--muted);font-size:13px">Loading QuitPath...</div>
+    </div>
+  </div>
+</div>
+<nav id="nav">
+  <div class="inner">
+    <button data-tab="dashboard" class="active"><span class="icon">🏠</span>Home</button>
+    <button data-tab="track"><span class="icon">✏️</span>Track<span class="dot" id="track-dot" style="display:none"></span></button>
+    <button data-tab="charts"><span class="icon">📊</span>Charts</button>
+    <button data-tab="health"><span class="icon">❤️</span>Health</button>
+    <button data-tab="goals"><span class="icon">🏆</span>Goals</button>
+    <button data-tab="settings"><span class="icon">⚙️</span>More</button>
+  </div>
+  <div class="safe-bottom"></div>
+</nav>
+
+<script>
+'use strict';
+// ─── Utils ────────────────────────────────────────────────────────────────────
+const toDS = d => d.toISOString().split('T')[0];
+const today = () => toDS(new Date());
+const daysBetween = (a,b) => Math.floor((new Date(b) - new Date(a)) / 86400000);
+const hoursSince = a => (Date.now() - new Date(a).getTime()) / 3600000;
+const weekStart = (d = new Date()) => { const x = new Date(d); x.setDate(d.getDate()-d.getDay()); return toDS(x); };
+const monthKey = (d = new Date()) => d.toISOString().slice(0,7);
+const fmtDate = s => new Date(s+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+const fmtShort = s => new Date(s+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+const fmt1 = v => parseFloat(v.toFixed(1));
+const puffsToML = p => p * 0.05;
+const el = id => document.getElementById(id);
+
+// ─── Storage ──────────────────────────────────────────────────────────────────
+const DB = {
+  get: k => { try { const r=localStorage.getItem(k); return r?JSON.parse(r):null; } catch{return null;} },
+  set: (k,v) => { try { localStorage.setItem(k,JSON.stringify(v)); } catch{} },
+  profile: () => DB.get('qp_profile'),
+  logs: () => DB.get('qp_logs') || [],
+  unlocked: () => DB.get('qp_unlocked') || {},
+  goals: () => DB.get('qp_goals') || {weekly:[],monthly:[]},
+};
+
+// ─── Calculations ─────────────────────────────────────────────────────────────
+function buildLog(date, cigs, puffs, craving, mood, notes, profile) {
+  const ml = puffsToML(puffs);
+  const nc = cigs * profile.nicotinePerCigarette;
+  const nv = ml * profile.vapeNicotineStrength;
+  return {date, cigarettesSmoked:cigs, vapePuffs:puffs, vapeML:ml,
+    cravingLevel:craving, moodLevel:mood, notes,
+    nicotineFromCigs:nc, nicotineFromVape:nv, totalNicotine:nc+nv};
+}
+
+function computeStats(profile, logs) {
+  const base = profile.cigarettesPerDayBaseline;
+  const days = daysBetween(profile.quitStartDate, today()) + 1;
+  const actual = logs.reduce((s,l) => s + l.cigarettesSmoked, 0);
+  const avoided = Math.max(0, Math.round(base * days - actual));
+  const r7 = logs.slice(-7);
+  const avg7 = r7.length ? r7.reduce((s,l) => s+l.cigarettesSmoked,0) / r7.length : base;
+  const pctR = base > 0 ? Math.round(clamp(((base-avg7)/base)*100, 0, 100)) : 0;
+  const nicAv = fmt1(avoided * profile.nicotinePerCigarette);
+  const todayLog = logs.find(l => l.date === today());
+  const nicToday = fmt1((todayLog && todayLog.totalNicotine) || 0);
+  const saved = fmt1(avoided * (profile.cigarettePrice/20));
+  let streak=0, cur=0, best=0;
+  const asc = [...logs].sort((a,b) => a.date.localeCompare(b.date));
+  const desc = [...asc].reverse();
+  for (const l of desc) { if(l.cigarettesSmoked===0) streak++; else break; }
+  for (const l of asc) { if(l.cigarettesSmoked===0){cur++;best=Math.max(best,cur);}else cur=0; }
+  let estZero = null;
+  const r14 = asc.slice(-14);
+  if (r14.length >= 3 && avg7 > 0) {
+    const dr = (base - avg7) / Math.max(r14.length, 1);
+    if (dr > 0) { const dz = Math.ceil(avg7/dr); const z = new Date(); z.setDate(z.getDate()+dz); estZero = toDS(z); }
+  }
+  return {cigarettesAvoided:avoided, percentageReduction:pctR, totalNicotineAvoided:nicAv,
+    currentNicotineIntake:nicToday, moneySaved:saved, smokeFreeStreak:streak,
+    estimatedZeroDate:estZero, averageLast7:fmt1(avg7), totalDaysTracked:logs.length, bestStreak:best};
+}
+
+// ─── Achievements ─────────────────────────────────────────────────────────────
+const ACHV = [
+  {id:'first_day', title:'First Step', desc:'Logged your first day', icon:'🌱', check:(_,l)=>l.length>=1},
+  {id:'one_week', title:'One Week', desc:'Tracked 7 days', icon:'📅', check:(_,l)=>l.length>=7},
+  {id:'two_weeks', title:'Two Weeks', desc:'Tracked 14 days', icon:'🌟', check:(_,l)=>l.length>=14},
+  {id:'smoke_free_day', title:'Smoke-Free Day', desc:'Zero cigarettes in a day', icon:'✨', check:(_,l)=>l.some(x=>x.cigarettesSmoked===0)},
+  {id:'streak_3', title:'3-Day Streak', desc:'3 smoke-free days in a row', icon:'🔥', check:s=>s.bestStreak>=3},
+  {id:'streak_7', title:'Clean Week', desc:'7 smoke-free days streak', icon:'🏆', check:s=>s.smokeFreeStreak>=7},
+  {id:'streak_30', title:'Month Warrior', desc:'30 smoke-free days streak', icon:'🥇', check:s=>s.smokeFreeStreak>=30},
+  {id:'half', title:'Halfway There', desc:'50% reduction from baseline', icon:'⚡', check:s=>s.percentageReduction>=50},
+  {id:'money_10', title:'Pocket Change', desc:'Saved $10', icon:'💰', check:s=>s.moneySaved>=10},
+  {id:'money_100', title:'Century Saver', desc:'Saved $100', icon:'💵', check:s=>s.moneySaved>=100},
+  {id:'mood_5', title:'Mood Master', desc:'5 days with mood 8+', icon:'😊', check:(_,l)=>l.filter(x=>x.moodLevel>=8).length>=5},
+  {id:'quit_done', title:'Fully Quit', desc:'7+ smoke-free day streak with avg 0', icon:'👑', check:s=>s.smokeFreeStreak>=7&&s.averageLast7===0},
+];
+
+const HEALTH = [
+  {hours:.33, title:'20 Minutes', desc:'Heart rate & blood pressure begin to drop', icon:'❤️', color:'#FF6B35'},
+  {hours:12, title:'12 Hours', desc:'Carbon monoxide levels return to normal', icon:'🫁', color:'#FF8C42'},
+  {hours:48, title:'2 Days', desc:'Taste and smell start to improve', icon:'👃', color:'#FFB347'},
+  {hours:72, title:'3 Days', desc:'Breathing becomes noticeably easier', icon:'💨', color:'#4ADE80'},
+  {hours:336, title:'2 Weeks', desc:'Circulation improves; walking gets easier', icon:'🚶', color:'#34D399'},
+  {hours:720, title:'1 Month', desc:'Lung cilia regrow; infection risk drops', icon:'🌿', color:'#10B981'},
+  {hours:2160, title:'3 Months', desc:'Lung function can improve up to 30%', icon:'🏃', color:'#00D9FF'},
+  {hours:4380, title:'6 Months', desc:'Coughing, congestion and fatigue ease greatly', icon:'🌊', color:'#38BDF8'},
+  {hours:8760, title:'1 Year', desc:'Heart disease risk drops by 50%', icon:'💙', color:'#818CF8'},
+  {hours:43800, title:'5 Years', desc:'Stroke risk drops to non-smoker levels', icon:'⭐', color:'#A78BFA'},
+  {hours:87600, title:'10 Years', desc:'Lung cancer risk drops to half of smokers', icon:'🏅', color:'#F472B6'},
+  {hours:131400, title:'15 Years', desc:'Heart disease risk equals that of a non-smoker', icon:'👑', color:'#FBBF24'},
+];
+
+function fmtTimeLeft(h) {
+  if (h<=0) return 'Now';
+  if (h<1) return Math.round(h*60)+'m';
+  if (h<48) return Math.round(h)+'h';
+  const d=Math.round(h/24); if(d<60) return d+'d';
+  const mo=Math.round(d/30); if(mo<24) return mo+'mo';
+  return Math.round(mo/12)+'yr';
+}
+
+// ─── Canvas Chart Engine ───────────────────────────────────────────────────────
+function drawBarChart(canvas, data, opts) {
+  if (!canvas || !data.length) return;
+  const dpr = window.devicePixelRatio || 1;
+  const W = canvas.offsetWidth, H = opts.height || 200;
+  canvas.width = W * dpr; canvas.height = H * dpr;
+  canvas.style.height = H + 'px';
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+  const pad = {top:20, right:10, bottom:36, left:32};
+  const cw = W - pad.left - pad.right;
+  const ch = H - pad.top - pad.bottom;
+
+  const maxVal = Math.max(...data.map(d => Math.max(...opts.keys.map(k => d[k]||0))), opts.baseline||0, 1);
+  const yScale = v => pad.top + ch - (v / maxVal) * ch;
+  const barW = cw / data.length;
+  const n = opts.keys.length;
+
+  // Grid lines
+  ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1;
+  for (let i=0; i<=4; i++) {
+    const y = pad.top + (ch/4)*i;
+    ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(pad.left+cw, y); ctx.stroke();
+  }
+
+  // Baseline dashed line
+  if (opts.baseline) {
+    const by = yScale(opts.baseline);
+    ctx.setLineDash([4,4]); ctx.strokeStyle = '#475569'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(pad.left, by); ctx.lineTo(pad.left+cw, by); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  // Bars
+  data.forEach((d, i) => {
+    opts.keys.forEach((k, ki) => {
+      const val = d[k] || 0;
+      const subW = (barW * 0.75) / n;
+      const x = pad.left + i * barW + (barW * 0.125) + ki * subW;
+      const bh = (val / maxVal) * ch;
+      const y = pad.top + ch - bh;
+      const r = Math.min(3, subW/4);
+      ctx.fillStyle = opts.colors[ki];
+      ctx.globalAlpha = 0.9;
+      ctx.beginPath();
+      ctx.moveTo(x+r, y); ctx.lineTo(x+subW-r, y);
+      ctx.arcTo(x+subW, y, x+subW, y+r, r);
+      ctx.lineTo(x+subW, y+bh); ctx.lineTo(x, y+bh);
+      ctx.arcTo(x, y, x+r, y, r);
+      ctx.closePath(); ctx.fill();
+      ctx.globalAlpha = 1;
+    });
+  });
+
+  // Y axis labels
+  ctx.fillStyle = '#64748B'; ctx.font = `10px -apple-system,sans-serif`; ctx.textAlign = 'right';
+  for (let i=0; i<=4; i++) {
+    const v = Math.round(maxVal - (maxVal/4)*i);
+    ctx.fillText(v, pad.left-4, pad.top + (ch/4)*i + 3);
+  }
+
+  // X labels (every N items to avoid crowding)
+  ctx.textAlign = 'center';
+  const step = Math.max(1, Math.ceil(data.length / 7));
+  data.forEach((d, i) => {
+    if (i % step !== 0) return;
+    ctx.fillText(d.label||'', pad.left + i*barW + barW/2, H - pad.bottom + 14);
+  });
+}
+
+function drawLineChart(canvas, data, opts) {
+  if (!canvas || !data.length) return;
+  const dpr = window.devicePixelRatio || 1;
+  const W = canvas.offsetWidth, H = opts.height || 200;
+  canvas.width = W * dpr; canvas.height = H * dpr;
+  canvas.style.height = H + 'px';
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+  const pad = {top:20, right:10, bottom:36, left:32};
+  const cw = W - pad.left - pad.right;
+  const ch = H - pad.top - pad.bottom;
+
+  const allVals = data.flatMap(d => opts.keys.map(k => d[k]||0));
+  const maxVal = Math.max(...allVals, opts.yMax||1);
+  const minVal = opts.yMin !== undefined ? opts.yMin : 0;
+  const range = maxVal - minVal || 1;
+  const xS = (i) => pad.left + (i/(data.length-1||1)) * cw;
+  const yS = (v) => pad.top + ch - ((v-minVal)/range) * ch;
+
+  // Grid
+  ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1;
+  for (let i=0; i<=4; i++) {
+    const y = pad.top + (ch/4)*i;
+    ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(pad.left+cw, y); ctx.stroke();
+  }
+
+  // Y labels
+  ctx.fillStyle = '#64748B'; ctx.font = '10px -apple-system,sans-serif'; ctx.textAlign = 'right';
+  for (let i=0; i<=4; i++) {
+    const v = Math.round(maxVal - (range/4)*i + minVal);
+    ctx.fillText(v, pad.left-4, pad.top + (ch/4)*i + 3);
+  }
+
+  // Lines + areas
+  opts.keys.forEach((k, ki) => {
+    const color = opts.colors[ki];
+    const pts = data.map((d,i) => [xS(i), yS(d[k]||0)]);
+
+    // Area fill
+    if (opts.area) {
+      const grad = ctx.createLinearGradient(0, pad.top, 0, pad.top+ch);
+      grad.addColorStop(0, color.replace(')', ',0.25)').replace('rgb','rgba'));
+      grad.addColorStop(1, color.replace(')', ',0)').replace('rgb','rgba'));
+      // Simple gradient using hex
+      ctx.globalAlpha = 0.2;
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(pts[0][0], pad.top+ch);
+      pts.forEach(([x,y]) => ctx.lineTo(x,y));
+      ctx.lineTo(pts[pts.length-1][0], pad.top+ch);
+      ctx.closePath(); ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+
+    // Line
+    ctx.strokeStyle = color; ctx.lineWidth = 2.5; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    ctx.beginPath();
+    pts.forEach(([x,y],i) => i===0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y));
+    ctx.stroke();
+
+    // Dots
+    pts.forEach(([x,y]) => {
+      ctx.fillStyle = color;
+      ctx.beginPath(); ctx.arc(x,y,3,0,Math.PI*2); ctx.fill();
+    });
+  });
+
+  // X labels
+  ctx.fillStyle = '#64748B'; ctx.font = '10px -apple-system,sans-serif'; ctx.textAlign = 'center';
+  const step = Math.max(1, Math.ceil(data.length/7));
+  data.forEach((d,i) => {
+    if (i % step !== 0) return;
+    ctx.fillText(d.label||'', xS(i), H - pad.bottom + 14);
+  });
+}
+
+function drawStreakRing(canvas, streak) {
+  if (!canvas) return;
+  const dpr = window.devicePixelRatio || 1;
+  const size = 140;
+  canvas.width = size * dpr; canvas.height = size * dpr;
+  canvas.style.width = size + 'px'; canvas.style.height = size + 'px';
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+  const cx = size/2, cy = size/2, r = 58, sw = 9;
+  const fill = Math.min(1, streak/30);
+  const color = streak >= 7 ? '#00D9FF' : '#FF6B35';
+
+  // Glow
+  if (streak > 0) {
+    const g = ctx.createRadialGradient(cx,cy,10,cx,cy,70);
+    g.addColorStop(0, color.replace('#','')==='00D9FF' ? 'rgba(0,217,255,0.12)' : 'rgba(255,107,53,0.12)');
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g; ctx.fillRect(0,0,size,size);
+  }
+
+  // Track
+  ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2);
+  ctx.strokeStyle = '#1e293b'; ctx.lineWidth = sw; ctx.stroke();
+
+  // Progress arc
+  if (streak > 0) {
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, -Math.PI/2, -Math.PI/2 + fill*Math.PI*2);
+    ctx.strokeStyle = color; ctx.lineWidth = sw;
+    ctx.lineCap = 'round'; ctx.stroke();
+  }
+
+  // Text
+  ctx.fillStyle = '#fff';
+  ctx.font = `800 ${streak > 99 ? 26 : 32}px -apple-system,sans-serif`;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(streak, cx, cy - 8);
+  ctx.fillStyle = '#64748B';
+  ctx.font = '11px -apple-system,sans-serif';
+  ctx.fillText('smoke-free', cx, cy + 10);
+  ctx.fillText('days', cx, cy + 24);
+}
+
+// ─── App State ────────────────────────────────────────────────────────────────
+let profile = DB.profile();
+let logs = DB.logs();
+let unlocked = DB.unlocked();
+let goals = DB.goals();
+let currentTab = 'dashboard';
+
+function checkAchievements() {
+  if (!profile) return;
+  const stats = computeStats(profile, logs);
+  let changed = false;
+  for (const a of ACHV) {
+    if (!unlocked[a.id] && a.check(stats, logs)) {
+      unlocked[a.id] = new Date().toISOString();
+      changed = true;
+    }
+  }
+  if (changed) DB.set('qp_unlocked', unlocked);
+}
+
+function saveLog(cigs, puffs, craving, mood, notes) {
+  const log = buildLog(today(), cigs, puffs, craving, mood, notes, profile);
+  logs = [...logs.filter(l => l.date !== today()), log].sort((a,b) => a.date.localeCompare(b.date));
+  DB.set('qp_logs', logs);
+  checkAchievements();
+  ensureGoals();
+  updateTrackDot();
+}
+
+function ensureGoals() {
+  if (!profile) return;
+  const wk = weekStart(), mk = monthKey();
+  let changed = false;
+  if (!goals.weekly.find(g => g.weekStartDate === wk)) {
+    const r7 = logs.slice(-7);
+    const avg = r7.length ? r7.reduce((s,l) => s+l.cigarettesSmoked,0)/r7.length : profile.cigarettesPerDayBaseline;
+    goals.weekly.push({weekStartDate:wk, targetCigarettes:Math.round(avg*.75*7)});
+    changed = true;
+  }
+  if (!goals.monthly.find(g => g.month === mk)) {
+    goals.monthly.push({month:mk, targetCigarettes:Math.round(profile.cigarettesPerDayBaseline*30*.5)});
+    changed = true;
+  }
+  if (changed) DB.set('qp_goals', goals);
+}
+
+function updateTrackDot() {
+  const dot = el('track-dot');
+  if (dot) dot.style.display = logs.find(l => l.date === today()) ? 'none' : 'block';
+}
+
+// ─── Render Engine ────────────────────────────────────────────────────────────
+function render(tab) {
+  currentTab = tab || currentTab;
+  const app = el('app') || createApp();
+
+  // Update nav
+  document.querySelectorAll('nav button').forEach(b => {
+    b.classList.toggle('active', b.dataset.tab === currentTab);
+  });
+  updateTrackDot();
+
+  app.className = 'fade';
+  // Reset animation
+  app.style.animation = 'none';
+  requestAnimationFrame(() => { app.style.animation = ''; app.className = 'fade'; });
+
+  switch(currentTab) {
+    case 'dashboard': renderDashboard(app); break;
+    case 'track': renderTrack(app); break;
+    case 'charts': renderCharts(app); break;
+    case 'health': renderHealth(app); break;
+    case 'goals': renderGoals(app); break;
+    case 'settings': renderSettings(app); break;
+  }
+}
+
+function createApp() {
+  const div = document.createElement('div');
+  div.id = 'app';
+  document.getElementById('root').innerHTML = '';
+  document.getElementById('root').appendChild(div);
+  el('nav').style.display = 'block';
+  return div;
+}
+
+// ─── Dashboard ────────────────────────────────────────────────────────────────
+function renderDashboard(app) {
+  const stats = computeStats(profile, logs);
+  const todayLog = logs.find(l => l.date === today());
+  const recentBadges = ACHV.filter(a => unlocked[a.id]).sort((a,b) =>
+    (unlocked[b.id]||'').localeCompare(unlocked[a.id]||'')).slice(0,3);
+
+  app.innerHTML = `
+    <div id="streak-ring-wrap">
+      <canvas id="ring-canvas"></canvas>
+      <p style="color:var(--muted);font-size:13px;margin-top:10px">Best streak: <strong style="color:#fff">${stats.bestStreak} days</strong></p>
+      ${stats.estimatedZeroDate ? `<p style="color:#334155;font-size:11px;margin-top:4px">Estimated smoke-free by ${fmtDate(stats.estimatedZeroDate)}</p>` : ''}
+    </div>
+
+    ${!todayLog ? `
+    <button id="log-today-btn" style="width:100%;background:linear-gradient(135deg,rgba(255,107,53,.14),rgba(0,217,255,.14));
+      border:1px solid rgba(255,107,53,.3);border-radius:16px;padding:16px;
+      display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;cursor:pointer">
+      <div style="text-align:left">
+        <p style="font-weight:700;color:#fff;font-size:15px">Log today's progress</p>
+        <p style="color:var(--muted);font-size:12px;margin-top:2px">${fmtDate(today())}</p>
+      </div>
+      <span style="font-size:22px;color:var(--cyan)">→</span>
+    </button>` : `
+    <div style="background:${todayLog.cigarettesSmoked===0?'rgba(74,222,128,.08)':'var(--card)'};
+      border:1px solid ${todayLog.cigarettesSmoked===0?'rgba(74,222,128,.3)':'var(--border)'};
+      border-radius:var(--r);padding:16px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center">
+      <div>
+        <p style="font-size:12px;color:var(--muted)">Today</p>
+        <p style="font-size:19px;font-weight:700;color:#fff">${todayLog.cigarettesSmoked===0?'🎉 Smoke-free!':`${todayLog.cigarettesSmoked} cigarette${todayLog.cigarettesSmoked!==1?'s':''}`}</p>
+      </div>
+      <div style="text-align:right">
+        <p style="font-size:11px;color:var(--muted)">Nicotine</p>
+        <p style="font-size:17px;font-weight:700;color:var(--cyan)">${todayLog.totalNicotine.toFixed(0)}mg</p>
+      </div>
+    </div>`}
+
+    <div class="stat-grid" style="margin-bottom:16px">
+      ${statCard('Cigarettes Avoided', stats.cigarettesAvoided, 'vs baseline', '🚫', 'var(--orange)')}
+      ${statCard('Money Saved', '$'+stats.moneySaved.toFixed(0), 'in your pocket', '💰', 'var(--green)')}
+      ${statCard('Reduction', stats.percentageReduction+'%', 'from baseline', '📉', 'var(--cyan)')}
+      ${statCard('Nicotine Avoided', stats.totalNicotineAvoided+'mg', 'total saved', '🧪', 'var(--purple)')}
+    </div>
+
+    ${logs.length >= 3 ? `
+    <div class="card" style="margin-bottom:16px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <p style="font-weight:700;font-size:13px">14-Day Trend</p>
+        <p style="font-size:11px;color:var(--muted)">Avg: <span style="color:var(--orange);font-weight:600">${stats.averageLast7}/day</span>
+          <span style="color:#334155"> vs </span><span style="color:#94A3B8">${profile.cigarettesPerDayBaseline} baseline</span></p>
+      </div>
+      <div class="chart-wrap"><canvas id="spark-canvas" style="width:100%"></canvas></div>
+    </div>` : ''}
+
+    ${recentBadges.length ? `
+    <div style="margin-bottom:16px">
+      <p class="section-label">Recent Badges</p>
+      <div style="display:flex;gap:10px;overflow-x:auto;padding-bottom:4px">
+        ${recentBadges.map(a=>`
+        <div class="card" style="padding:12px;text-align:center;min-width:80px;flex-shrink:0">
+          <div style="font-size:26px">${a.icon}</div>
+          <p style="font-size:11px;color:#CBD5E1;margin-top:6px;font-weight:600;line-height:1.3">${a.title}</p>
+        </div>`).join('')}
+      </div>
+    </div>` : ''}
+
+    <p style="text-align:center;color:#1e293b;font-size:11px">${stats.totalDaysTracked} days tracked · ${profile.name?'Keep going, '+profile.name+'!':'Keep going!'}</p>
+  `;
+
+  drawStreakRing(el('ring-canvas'), stats.smokeFreeStreak);
+
+  const logBtn = el('log-today-btn');
+  if (logBtn) logBtn.onclick = () => render('track');
+
+  if (logs.length >= 3) {
+    const sparkData = [...logs].sort((a,b)=>a.date.localeCompare(b.date)).slice(-14)
+      .map(l => ({label:fmtShort(l.date), cigarettes:l.cigarettesSmoked}));
+    requestAnimationFrame(() => drawBarChart(el('spark-canvas'), sparkData, {
+      height:70, keys:['cigarettes'], colors:['#FF6B35'], baseline:profile.cigarettesPerDayBaseline
+    }));
+  }
+}
+
+function statCard(label, value, sub, icon, color) {
+  return `<div class="stat-card" style="border-left-color:${color}55">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px">
+      <p style="font-size:11px;color:var(--muted);line-height:1.3">${label}</p>
+      <span style="font-size:16px">${icon}</span>
+    </div>
+    <p style="font-size:22px;font-weight:800;color:${color};font-variant-numeric:tabular-nums">${value}</p>
+    <p style="font-size:11px;color:#334155;margin-top:2px">${sub}</p>
+  </div>`;
+}
+
+// ─── Track ────────────────────────────────────────────────────────────────────
+let trackState = null;
+function renderTrack(app) {
+  const todayLog = logs.find(l => l.date === today());
+  if (!trackState) {
+    trackState = {
+      cigs: (todayLog && todayLog.cigarettesSmoked) || 0,
+      puffs: (todayLog && todayLog.vapePuffs) || 0,
+      craving: (todayLog && todayLog.cravingLevel) || 5,
+      mood: (todayLog && todayLog.moodLevel) || 5,
+      notes: (todayLog && todayLog.notes) || '',
+      saved: false
+    };
+  }
+  const s = trackState;
+  const nc = s.cigs * profile.nicotinePerCigarette;
+  const nv = puffsToML(s.puffs) * profile.vapeNicotineStrength;
+  const total = nc + nv;
+  const base = profile.cigarettesPerDayBaseline * profile.nicotinePerCigarette;
+  const pct = base > 0 ? Math.round(((base-total)/base)*100) : 0;
+
+  app.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+      <div>
+        <p class="page-title">Today's Log</p>
+        <p class="page-sub">${fmtDate(today())}</p>
+      </div>
+      ${todayLog?`<span class="badge" style="background:rgba(74,222,128,.15);color:var(--green);border:1px solid rgba(74,222,128,.3)">✓ Logged</span>`:''}
+    </div>
+
+    <div class="mini-stats" style="margin-bottom:16px">
+      <div class="mini-stat"><p id="nc-val" style="font-size:16px;font-weight:700;color:var(--orange)">${nc.toFixed(1)}mg</p><p style="font-size:10px;color:var(--muted);margin-top:2px">From Cigs</p></div>
+      <div class="mini-stat"><p id="nv-val" style="font-size:16px;font-weight:700;color:var(--cyan)">${nv.toFixed(1)}mg</p><p style="font-size:10px;color:var(--muted);margin-top:2px">From Vape</p></div>
+      <div class="mini-stat"><p id="pct-val" style="font-size:16px;font-weight:700;color:${pct>=0?'var(--green)':'var(--red)'}">${pct>=0?'−':'+'}${Math.abs(pct)}%</p><p style="font-size:10px;color:var(--muted);margin-top:2px">vs Baseline</p></div>
+    </div>
+
+    <div class="section-block" style="border-left:4px solid rgba(255,107,53,.45);margin-bottom:12px">
+      <p class="label">🚬 Cigarettes Smoked</p>
+      <div class="counter-wrap" style="margin-top:8px">
+        <button class="counter-btn" id="cigs-dec">−</button>
+        <div style="text-align:center">
+          <div class="counter-val" id="cigs-val">${s.cigs}</div>
+          <div class="counter-lbl">cigarettes</div>
+        </div>
+        <button class="counter-btn" id="cigs-inc">+</button>
+      </div>
+      ${s.cigs===0?`<div style="margin-top:12px;text-align:center;padding:8px;border-radius:10px;background:rgba(74,222,128,.1);border:1px solid rgba(74,222,128,.2)">
+        <span style="color:var(--green);font-size:13px;font-weight:600">🎉 Smoke-free day!</span></div>`:''}
+    </div>
+
+    <div class="section-block" style="border-left:4px solid rgba(0,217,255,.45);margin-bottom:12px">
+      <p class="label">💨 Vape Puffs</p>
+      <div class="counter-wrap" style="margin-top:8px">
+        <button class="counter-btn" id="puffs-dec">−</button>
+        <div style="text-align:center">
+          <div class="counter-val" id="puffs-val">${s.puffs}</div>
+          <div class="counter-lbl">puffs</div>
+        </div>
+        <button class="counter-btn" id="puffs-inc">+</button>
+      </div>
+      <p id="vape-ml" style="text-align:center;font-size:11px;color:#475569;margin-top:8px">≈ ${puffsToML(s.puffs).toFixed(1)} mL consumed</p>
+    </div>
+
+    <div class="section-block" style="border-left:4px solid rgba(255,107,53,.45);margin-bottom:12px">
+      <p class="label">🌡️ Craving Level</p>
+      <div style="text-align:center;margin:8px 0 10px">
+        <span id="craving-num" style="font-size:40px;font-weight:800;color:#fff">${s.craving}</span>
+        <span style="color:var(--muted);font-size:13px"> / 10</span>
+      </div>
+      <input type="range" id="craving-slider" min="1" max="10" value="${s.craving}"
+        style="background:linear-gradient(to right,var(--orange) ${(s.craving-1)/9*100}%,#1e293b ${(s.craving-1)/9*100}%)">
+      <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:4px"><span>None</span><span>Intense</span></div>
+    </div>
+
+    <div class="section-block" style="border-left:4px solid rgba(0,217,255,.45);margin-bottom:12px">
+      <p class="label">😊 Mood Level</p>
+      <div style="text-align:center;margin:8px 0 10px">
+        <span id="mood-num" style="font-size:40px;font-weight:800;color:#fff">${s.mood}</span>
+        <span style="color:var(--muted);font-size:13px"> / 10</span>
+      </div>
+      <input type="range" id="mood-slider" min="1" max="10" value="${s.mood}"
+        style="background:linear-gradient(to right,var(--cyan) ${(s.mood-1)/9*100}%,#1e293b ${(s.mood-1)/9*100}%)">
+      <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:4px"><span>Low</span><span>Great</span></div>
+    </div>
+
+    <div class="section-block" style="border-left:4px solid var(--border2);margin-bottom:16px">
+      <p class="label">📝 Notes</p>
+      <textarea id="notes-input" rows="3" placeholder="How are you feeling? Any triggers? Victories?"
+        style="width:100%;background:rgba(30,41,59,.5);border:1px solid var(--border2);border-radius:10px;
+        padding:12px;color:var(--text);font-size:13px;resize:none;margin-top:4px;line-height:1.5">${s.notes}</textarea>
+    </div>
+
+    <button id="save-btn" class="btn-primary" style="${s.saved?'background:#16a34a':''}">${s.saved?'✓ Saved!':"Save Today's Log"}</button>
+  `;
+
+  // Counter interactions
+  const updateNicDisplay = () => {
+    const nc2 = s.cigs * profile.nicotinePerCigarette;
+    const nv2 = puffsToML(s.puffs) * profile.vapeNicotineStrength;
+    const pct2 = base > 0 ? Math.round(((base-(nc2+nv2))/base)*100) : 0;
+    el('nc-val').textContent = nc2.toFixed(1)+'mg';
+    el('nv-val').textContent = nv2.toFixed(1)+'mg';
+    el('pct-val').textContent = (pct2>=0?'−':'+')+Math.abs(pct2)+'%';
+    el('pct-val').style.color = pct2>=0?'var(--green)':'var(--red)';
+  };
+
+  el('cigs-dec').onclick = () => { s.cigs = Math.max(0, s.cigs-1); el('cigs-val').textContent=s.cigs; updateNicDisplay(); };
+  el('cigs-inc').onclick = () => { s.cigs = Math.min(60, s.cigs+1); el('cigs-val').textContent=s.cigs; updateNicDisplay(); };
+  el('puffs-dec').onclick = () => { s.puffs = Math.max(0, s.puffs-5); el('puffs-val').textContent=s.puffs; el('vape-ml').textContent='≈ '+puffsToML(s.puffs).toFixed(1)+' mL consumed'; updateNicDisplay(); };
+  el('puffs-inc').onclick = () => { s.puffs = Math.min(500, s.puffs+5); el('puffs-val').textContent=s.puffs; el('vape-ml').textContent='≈ '+puffsToML(s.puffs).toFixed(1)+' mL consumed'; updateNicDisplay(); };
+
+  el('craving-slider').oninput = function() {
+    s.craving = +this.value;
+    el('craving-num').textContent = s.craving;
+    const p = (s.craving-1)/9*100;
+    this.style.background = `linear-gradient(to right,var(--orange) ${p}%,#1e293b ${p}%)`;
+  };
+  el('mood-slider').oninput = function() {
+    s.mood = +this.value;
+    el('mood-num').textContent = s.mood;
+    const p = (s.mood-1)/9*100;
+    this.style.background = `linear-gradient(to right,var(--cyan) ${p}%,#1e293b ${p}%)`;
+  };
+  el('notes-input').oninput = function() { s.notes = this.value; };
+
+  el('save-btn').onclick = () => {
+    saveLog(s.cigs, s.puffs, s.craving, s.mood, s.notes);
+    s.saved = true;
+    el('save-btn').textContent = '✓ Saved!';
+    el('save-btn').style.background = '#16a34a';
+    setTimeout(() => { if(el('save-btn')){ el('save-btn').textContent="Save Today's Log"; el('save-btn').style.background=''; } }, 2500);
+  };
+}
+
+// ─── Charts ───────────────────────────────────────────────────────────────────
+let chartRange = 30;
+function renderCharts(app) {
+  if (logs.length < 2) {
+    app.innerHTML = `<div style="text-align:center;padding:60px 20px">
+      <p style="font-size:42px;margin-bottom:12px">📊</p>
+      <h3 style="font-size:18px;font-weight:700;margin-bottom:8px">Not enough data yet</h3>
+      <p style="color:var(--muted);font-size:13px">Log at least 2 days to see your charts</p>
+    </div>`; return;
+  }
+
+  const sorted = [...logs].sort((a,b)=>a.date.localeCompare(b.date)).slice(-chartRange);
+  const data = sorted.map(l => ({
+    label:fmtShort(l.date), cigarettes:l.cigarettesSmoked,
+    nicotine:fmt1(l.totalNicotine), vapeML:fmt1(l.vapeML),
+    mood:l.moodLevel, craving:l.cravingLevel
+  }));
+
+  app.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+      <p class="page-title">Progress Charts</p>
+      <div style="display:flex;gap:4px;background:#1e293b;border-radius:10px;padding:4px">
+        ${[7,30,90].map(r=>`<button data-range="${r}" style="padding:6px 11px;border-radius:7px;font-size:11px;font-weight:700;cursor:pointer;
+          border:none;font-family:inherit;transition:background .2s;
+          background:${chartRange===r?'#334155':'transparent'};color:${chartRange===r?'#fff':'var(--muted)'}">${r}d</button>`).join('')}
+      </div>
+    </div>
+
+    ${chartBlock('cigs-chart','🚬 Cigarettes Per Day','vs your baseline')}
+    ${chartBlock('nic-chart','🧪 Total Nicotine (mg)','daily intake trend')}
+    ${chartBlock('cigs-vape-chart','⚖️ Cigarettes vs Vape','daily comparison')}
+    ${chartBlock('mood-chart','🧠 Mood & Craving','mental state 1–10')}
+  `;
+
+  document.querySelectorAll('[data-range]').forEach(b => {
+    b.onclick = () => { chartRange = +b.dataset.range; renderCharts(app); };
+  });
+
+  requestAnimationFrame(() => {
+    drawBarChart(el('cigs-chart'), data, {height:200, keys:['cigarettes'], colors:['#FF6B35'], baseline:profile.cigarettesPerDayBaseline});
+    drawLineChart(el('nic-chart'), data, {height:200, keys:['nicotine'], colors:['#00D9FF'], area:true});
+    drawBarChart(el('cigs-vape-chart'), data, {height:210, keys:['cigarettes','vapeML'], colors:['#FF6B35','#00D9FF']});
+    drawLineChart(el('mood-chart'), data, {height:200, keys:['mood','craving'], colors:['#4ADE80','#A78BFA'], yMin:0, yMax:10});
+  });
+}
+
+function chartBlock(id, title, sub) {
+  return `<div class="card" style="margin-bottom:16px">
+    <p style="font-weight:700;font-size:13px;margin-bottom:2px">${title}</p>
+    <p style="font-size:11px;color:var(--muted);margin-bottom:14px">${sub}</p>
+    <div class="chart-wrap"><canvas id="${id}" style="width:100%"></canvas></div>
+  </div>`;
+}
+
+// ─── Health ───────────────────────────────────────────────────────────────────
+function renderHealth(app) {
+  const hours = hoursSince(profile.quitStartDate);
+  const years = profile.smokingStartDate ? Math.max(0, new Date().getFullYear()-new Date(profile.smokingStartDate).getFullYear()) : null;
+
+  app.innerHTML = `
+    <div style="margin-bottom:20px">
+      <p class="page-title">Health Recovery</p>
+      <p class="page-sub">Your body starts healing when you reduce smoking</p>
+    </div>
+
+    <div class="card" style="background:linear-gradient(135deg,rgba(255,107,53,.07),rgba(0,217,255,.07));margin-bottom:20px">
+      <p style="font-size:12px;color:var(--muted);margin-bottom:4px">Time since program start</p>
+      <div style="display:flex;align-items:flex-end;gap:8px">
+        <span style="font-size:36px;font-weight:800;color:#fff;font-variant-numeric:tabular-nums">${Math.floor(hours)}</span>
+        <span style="color:var(--muted);margin-bottom:5px">hours</span>
+      </div>
+      ${years!==null?`<p style="font-size:11px;color:var(--dim);margin-top:6px">After ~${years} year${years!==1?'s':''} of smoking — recovery is already happening</p>`:''}
+    </div>
+
+    <p class="section-label" style="margin-bottom:12px">Recovery Timeline</p>
+
+    ${HEALTH.map(m => {
+      const done = hours >= m.hours;
+      const pct = Math.min(100, (hours/m.hours)*100);
+      return `<div class="milestone" style="margin-bottom:10px;border-left-color:${done?m.color:'var(--border)'};opacity:${done?1:.75}">
+        <div style="display:flex;align-items:flex-start;gap:12px">
+          <span style="font-size:22px;flex-shrink:0;filter:${done?'none':'grayscale(1)'};opacity:${done?1:.35}">${m.icon}</span>
+          <div style="flex:1;min-width:0">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:2px">
+              <p style="font-weight:700;font-size:13px;color:${done?'#fff':'var(--dim)'}">${m.title}</p>
+              ${done?`<span class="badge" style="background:${m.color}20;color:${m.color}">Achieved</span>`:''}
+            </div>
+            <p style="font-size:12px;color:${done?'#94A3B8':'#334155'};line-height:1.4">${m.desc}</p>
+            ${!done && pct>5 ? `
+            <div style="margin-top:8px">
+              <div style="display:flex;justify-content:space-between;font-size:10px;color:#334155;margin-bottom:3px">
+                <span>${Math.round(pct)}% there</span><span>${fmtTimeLeft(m.hours-hours)} away</span>
+              </div>
+              <div class="prog-track"><div class="prog-fill" style="width:${pct}%;background:${m.color}60"></div></div>
+            </div>` : (!done ? `<p style="font-size:11px;color:#1e293b;margin-top:4px">${fmtTimeLeft(m.hours-hours)} away</p>` : '')}
+          </div>
+        </div>
+      </div>`;
+    }).join('')}
+
+    <div class="card" style="background:rgba(30,41,59,.3);margin-top:8px">
+      <p style="font-size:11px;color:var(--dim);line-height:1.6">⚕️ These timelines reflect recovery from cigarette smoking. Vaping research is ongoing. Consult a healthcare professional for personalized advice.</p>
+    </div>
+  `;
+}
+
+// ─── Goals ────────────────────────────────────────────────────────────────────
+function renderGoals(app) {
+  ensureGoals();
+  const stats = computeStats(profile, logs);
+  const unlockedCount = ACHV.filter(a => unlocked[a.id]).length;
+  const wk = weekStart(), mk = monthKey();
+  const wkGoal = goals.weekly.find(g => g.weekStartDate === wk);
+  const mkGoal = goals.monthly.find(g => g.month === mk);
+  const wkCigs = logs.filter(l => l.date >= wk).reduce((s,l) => s+l.cigarettesSmoked, 0);
+  const mkCigs = logs.filter(l => l.date.startsWith(mk)).reduce((s,l) => s+l.cigarettesSmoked, 0);
+
+  app.innerHTML = `
+    <div style="margin-bottom:20px">
+      <p class="page-title">Goals & Achievements</p>
+      <p class="page-sub">${unlockedCount}/${ACHV.length} badges unlocked</p>
+    </div>
+
+    <p class="section-label">This Week</p>
+    ${wkGoal ? goalCard('Weekly Target','Week of '+fmtDate(wk),wkGoal.targetCigarettes,wkCigs,'cigarettes total','var(--orange)') :
+      `<div class="card" style="text-align:center;margin-bottom:16px"><p style="color:#334155;font-size:13px">Log today to generate your weekly goal</p></div>`}
+
+    <p class="section-label">This Month</p>
+    ${mkGoal ? goalCard('Monthly Target',new Date(mk+'-01').toLocaleDateString('en-US',{month:'long',year:'numeric'}),mkGoal.targetCigarettes,mkCigs,'cigarettes total','var(--cyan)') :
+      `<div class="card" style="text-align:center;margin-bottom:16px"><p style="color:#334155;font-size:13px">Log today to generate your monthly goal</p></div>`}
+
+    ${stats.estimatedZeroDate ? `
+    <div class="card" style="background:linear-gradient(135deg,rgba(74,222,128,.07),rgba(0,217,255,.07));border:1px solid rgba(74,222,128,.2);margin-bottom:20px">
+      <p style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:4px">On track to quit completely</p>
+      <p style="font-size:22px;font-weight:800;color:#fff">${fmtDate(stats.estimatedZeroDate)}</p>
+      <p style="font-size:11px;color:var(--dim);margin-top:4px">Based on your current reduction rate</p>
+    </div>` : ''}
+
+    <p class="section-label">Badges</p>
+    <div class="achv-grid">
+      ${ACHV.map(a => `
+      <div class="achv-card" style="opacity:${unlocked[a.id]?1:.55}">
+        <div style="font-size:28px;filter:${unlocked[a.id]?'none':'grayscale(1)'};opacity:${unlocked[a.id]?1:.3}">${a.icon}</div>
+        <p style="font-weight:700;font-size:12px;color:${unlocked[a.id]?'#fff':'var(--dim)'};margin-top:8px">${a.title}</p>
+        <p style="font-size:11px;color:${unlocked[a.id]?'#94A3B8':'#334155'};margin-top:3px;line-height:1.4">${a.desc}</p>
+        ${unlocked[a.id]?`<p style="font-size:10px;color:rgba(0,217,255,.6);margin-top:4px">${new Date(unlocked[a.id]).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</p>`:''}
+      </div>`).join('')}
+    </div>
+  `;
+}
+
+function goalCard(label, sub, target, actual, unit, color) {
+  const pct = target > 0 ? Math.min(100, (actual/target)*100) : 100;
+  const over = actual > target;
+  return `<div class="card" style="border:1px solid ${color.replace('var(--orange)','rgba(255,107,53,.3)').replace('var(--cyan)','rgba(0,217,255,.3)')};margin-bottom:16px">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px">
+      <div>
+        <p style="font-weight:700;font-size:13px;color:#fff">${label}</p>
+        <p style="font-size:11px;color:var(--muted);margin-top:2px">${sub}</p>
+      </div>
+      <span class="badge" style="background:${over?'rgba(239,68,68,.15)':'rgba(74,222,128,.15)'};color:${over?'var(--red)':'var(--green)'};border:1px solid ${over?'rgba(239,68,68,.2)':'rgba(74,222,128,.2)'}">
+        ${over?'+'+(actual-target)+' over':(target-actual)+' left'}
+      </span>
+    </div>
+    <div style="display:flex;align-items:flex-end;gap:8px;margin-bottom:12px">
+      <span style="font-size:28px;font-weight:800;color:#fff;font-variant-numeric:tabular-nums">${actual}</span>
+      <span style="color:var(--muted);font-size:13px;margin-bottom:3px">/ ${target} ${unit}</span>
+    </div>
+    <div class="prog-track"><div class="prog-fill" style="width:${pct}%;background:${over?'var(--red)':color}"></div></div>
+  </div>`;
+}
+
+// ─── Settings ─────────────────────────────────────────────────────────────────
+function renderSettings(app) {
+  app.innerHTML = `
+    <p class="page-title" style="margin-bottom:20px">Settings</p>
+
+    <div class="card" style="margin-bottom:16px">
+      <p style="font-size:12px;font-weight:600;color:#94A3B8;margin-bottom:14px">💾 Data Management</p>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <button id="export-btn" class="action-row" style="background:rgba(30,41,59,.5)">
+          <span style="font-size:20px">📤</span>
+          <div><p style="font-weight:600;font-size:13px;color:#fff">Export Backup</p><p style="font-size:11px;color:var(--muted);margin-top:1px">Download all your data as JSON</p></div>
+        </button>
+        <button id="import-btn" class="action-row" style="background:rgba(30,41,59,.5)">
+          <span style="font-size:20px">📥</span>
+          <div><p style="font-weight:600;font-size:13px;color:#fff">Import Backup</p><p style="font-size:11px;color:var(--muted);margin-top:1px">Restore from a JSON backup file</p></div>
+        </button>
+        <input type="file" id="import-file" accept=".json" style="display:none">
+        <button id="reset-btn" class="action-row" style="background:rgba(239,68,68,.08);border-color:rgba(239,68,68,.2)">
+          <span style="font-size:20px">🗑️</span>
+          <div><p style="font-weight:600;font-size:13px;color:var(--red)">Reset All Data</p><p style="font-size:11px;color:rgba(239,68,68,.6);margin-top:1px">Permanently delete everything</p></div>
+        </button>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <p style="font-size:12px;font-weight:600;color:#94A3B8">⚙️ Profile</p>
+        <button id="edit-toggle" style="font-size:12px;color:var(--cyan);font-weight:600;cursor:pointer">Edit</button>
+      </div>
+      <div id="profile-view" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px">
+        ${profileItem('Name', profile.name||'—')}
+        ${profileItem('Baseline', profile.cigarettesPerDayBaseline+' cigs/day')}
+        ${profileItem('Nic/Cig', profile.nicotinePerCigarette+'mg')}
+        ${profileItem('Vape Strength', profile.vapeNicotineStrength+'mg/mL')}
+        ${profileItem('Pack Price', '$'+profile.cigarettePrice)}
+        ${profileItem('Daily Vape', profile.dailyVapeUsage+'mL')}
+      </div>
+      <div id="profile-edit" style="display:none;margin-top:14px">${renderEditForm()}</div>
+    </div>
+
+    <p style="text-align:center;color:#1e293b;font-size:11px">QuitPath v1.0 · All data stored locally on your device</p>
+  `;
+
+  el('export-btn').onclick = doExport;
+  el('import-btn').onclick = () => el('import-file').click();
+  el('import-file').onchange = function() { if(this.files[0]) doImport(this.files[0]); };
+  el('reset-btn').onclick = () => { if(confirm('Reset all data? This cannot be undone.')) { localStorage.clear(); location.reload(); } };
+  el('edit-toggle').onclick = () => {
+    const show = el('profile-edit').style.display === 'none';
+    el('profile-edit').style.display = show ? 'block' : 'none';
+    el('profile-view').style.display = show ? 'none' : 'grid';
+    el('edit-toggle').textContent = show ? 'Cancel' : 'Edit';
+    if (show) bindEditForm();
+  };
+}
+
+function profileItem(label, val) {
+  return `<div style="padding:10px;background:#0D1526;border-radius:8px">
+    <p style="font-size:10px;color:var(--muted)">${label}</p>
+    <p style="font-weight:600;color:#CBD5E1;font-size:13px;margin-top:2px">${val}</p>
+  </div>`;
+}
+
+function renderEditForm() {
+  return `
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div><label class="label">Name</label><input class="input" id="ef-name" value="${profile.name||''}"></div>
+      <div><label class="label">Cigarettes/day baseline</label>${numInputHTML('ef-cigs', profile.cigarettesPerDayBaseline, 1, 100)}</div>
+      <div><label class="label">Nicotine/cigarette (mg)</label>${numInputHTML('ef-nic', profile.nicotinePerCigarette, 1, 30, 0.5)}</div>
+      <div><label class="label">Vape strength (mg/mL)</label>${numInputHTML('ef-vs', profile.vapeNicotineStrength, 0, 50)}</div>
+      <div><label class="label">Pack price ($)</label>${numInputHTML('ef-price', profile.cigarettePrice, 1, 50, 0.5)}</div>
+      <button id="ef-save" class="btn-primary" style="margin-top:4px">Save Changes</button>
+    </div>`;
+}
+
+function numInputHTML(id, val, min, max, step=1) {
+  return `<div style="display:flex;align-items:center;gap:8px">
+    <button data-ni-dec="${id}" style="width:36px;height:36px;border-radius:8px;background:#1e293b;border:1px solid var(--border2);font-size:18px;font-weight:700;color:#fff;flex-shrink:0;cursor:pointer">−</button>
+    <input type="number" id="${id}" value="${val}" min="${min}" max="${max}" step="${step}" class="input" style="text-align:center;flex:1">
+    <button data-ni-inc="${id}" style="width:36px;height:36px;border-radius:8px;background:#1e293b;border:1px solid var(--border2);font-size:18px;font-weight:700;color:#fff;flex-shrink:0;cursor:pointer">+</button>
+  </div>`;
+}
+
+function bindEditForm() {
+  document.querySelectorAll('[data-ni-dec]').forEach(b => {
+    const id = b.dataset.niDec; const inp = el(id);
+    b.onclick = () => { inp.value = Math.max(+inp.min, parseFloat((+inp.value - +inp.step).toFixed(2))); };
+  });
+  document.querySelectorAll('[data-ni-inc]').forEach(b => {
+    const id = b.dataset.niInc; const inp = el(id);
+    b.onclick = () => { inp.value = Math.min(+inp.max, parseFloat((+inp.value + +inp.step).toFixed(2))); };
+  });
+  el('ef-save').onclick = () => {
+    profile.name = el('ef-name').value;
+    profile.cigarettesPerDayBaseline = +el('ef-cigs').value;
+    profile.nicotinePerCigarette = +el('ef-nic').value;
+    profile.vapeNicotineStrength = +el('ef-vs').value;
+    profile.cigarettePrice = +el('ef-price').value;
+    DB.set('qp_profile', profile);
+    renderSettings(el('app'));
+  };
+}
+
+function doExport() {
+  const d = {profile, logs, unlocked, goals, at:new Date().toISOString()};
+  const blob = new Blob([JSON.stringify(d,null,2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href=url; a.download=`quitpath-${today()}.json`; a.click();
+  URL.revokeObjectURL(url);
+}
+
+function doImport(file) {
+  const r = new FileReader();
+  r.onload = e => {
+    try {
+      const d = JSON.parse(e.target.result);
+      if(d.profile) DB.set('qp_profile',d.profile);
+      if(d.logs) DB.set('qp_logs',d.logs);
+      if(d.unlocked) DB.set('qp_unlocked',d.unlocked);
+      if(d.goals) DB.set('qp_goals',d.goals);
+      location.reload();
+    } catch { alert('Invalid backup file'); }
+  };
+  r.readAsText(file);
+}
+
+// ─── Setup Flow ───────────────────────────────────────────────────────────────
+let setupData = {name:'',smokingStartDate:'',quitStartDate:today(),
+  cigarettesPerDayBaseline:20,nicotinePerCigarette:12,
+  vapeNicotineStrength:12,dailyVapeUsage:2,cigarettePrice:12};
+let setupStep = 0;
+
+function renderSetup() {
+  const root = document.getElementById('root');
+  root.innerHTML = `<div id="setup-wrap" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;background:var(--bg)">
+    <div style="width:100%;max-width:400px">
+      <div style="text-align:center;margin-bottom:28px">
+        <div style="width:64px;height:64px;border-radius:16px;background:linear-gradient(135deg,var(--orange),var(--cyan));
+          display:inline-flex;align-items:center;justify-content:center;font-size:28px;margin-bottom:12px">🌬️</div>
+        <h1 style="font-size:28px;font-weight:800;color:#fff">QuitPath</h1>
+        <p style="color:var(--muted);margin-top:4px;font-size:14px">Your smoke-free journey starts here</p>
+      </div>
+      <div class="step-dots" id="step-dots"></div>
+      <div class="card" id="setup-card" style="padding:24px"></div>
+      <p style="text-align:center;color:#334155;font-size:11px;margin-top:12px">All data stored locally on your device</p>
+    </div>
+  </div>`;
+  renderSetupStep();
+}
+
+const STEPS = [
+  {title:'About You', sub:"Let's personalize your journey",
+    fields:() => `
+      <div style="margin-bottom:14px">
+        <label class="label">Your name</label>
+        <p class="hint">How should we address you?</p>
+        <input class="input" id="s-name" placeholder="e.g. Alex" value="${setupData.name}">
+      </div>
+      <div style="margin-bottom:14px">
+        <label class="label">When did you start smoking?</label>
+        <p class="hint">Approximate year is fine</p>
+        <input type="date" class="input" id="s-smoke-start" value="${setupData.smokingStartDate}">
+      </div>
+      <div>
+        <label class="label">When did you start this program?</label>
+        <p class="hint">Usually today</p>
+        <input type="date" class="input" id="s-quit-start" value="${setupData.quitStartDate}">
+      </div>`
+  },
+  {title:'Smoking Habits', sub:'Your baseline before switching',
+    fields:() => `
+      <div style="margin-bottom:14px">
+        <label class="label">Cigarettes per day (before quitting)</label>
+        <p class="hint">Average on a typical day</p>
+        ${numInputHTML('s-cpd', setupData.cigarettesPerDayBaseline, 1, 100)}
+      </div>
+      <div style="margin-bottom:14px">
+        <label class="label">Nicotine per cigarette (mg)</label>
+        <p class="hint">Typically 8–18 mg per cigarette</p>
+        ${numInputHTML('s-npcc', setupData.nicotinePerCigarette, 1, 30, 0.5)}
+      </div>
+      <div>
+        <label class="label">Price per pack of 20 (USD)</label>
+        <p class="hint">Used to calculate money saved</p>
+        ${numInputHTML('s-price', setupData.cigarettePrice, 1, 50, 0.5)}
+      </div>`
+  },
+  {title:'Vaping Details', sub:'Your current vape setup',
+    fields:() => `
+      <div style="margin-bottom:14px">
+        <label class="label">Vape nicotine strength (mg/mL)</label>
+        <p class="hint">Check your e-liquid bottle label</p>
+        ${numInputHTML('s-vns', setupData.vapeNicotineStrength, 0, 50)}
+      </div>
+      <div style="margin-bottom:14px">
+        <label class="label">Daily vape usage (mL)</label>
+        <p class="hint">Estimated mL you vape per day</p>
+        ${numInputHTML('s-dvu', setupData.dailyVapeUsage, 0, 20, 0.5)}
+      </div>
+      <div id="nic-preview" style="background:rgba(0,217,255,.08);border:1px solid rgba(0,217,255,.2);border-radius:12px;padding:16px">
+        <p style="color:var(--cyan);font-size:12px;font-weight:700;margin-bottom:4px">📊 Estimated daily nicotine from vaping</p>
+        <p style="font-size:26px;font-weight:800;color:#fff">${(setupData.vapeNicotineStrength*setupData.dailyVapeUsage).toFixed(1)} mg</p>
+        <p style="font-size:11px;color:var(--muted);margin-top:4px">vs ${setupData.cigarettesPerDayBaseline*setupData.nicotinePerCigarette} mg from ${setupData.cigarettesPerDayBaseline} cigarettes</p>
+      </div>`
+  },
+];
+
+function renderSetupStep() {
+  const dots = el('step-dots');
+  if (dots) dots.innerHTML = STEPS.map((_,i) =>
+    `<div class="step-dot" style="width:${i===setupStep?28:10}px;background:${i===setupStep?'var(--cyan)':i<setupStep?'#0e7490':'#1e293b'}"></div>`
+  ).join('');
+
+  const card = el('setup-card');
+  if (!card) return;
+  const step = STEPS[setupStep];
+  const isLast = setupStep === STEPS.length-1;
+
+  card.innerHTML = `
+    <h2 style="font-size:20px;font-weight:800;color:#fff;margin-bottom:4px">${step.title}</h2>
+    <p style="color:var(--muted);font-size:13px;margin-bottom:22px">${step.sub}</p>
+    ${step.fields()}
+    <div style="display:flex;gap:10px;margin-top:24px">
+      ${setupStep > 0 ? `<button id="setup-back" class="btn-ghost" style="flex:1">Back</button>` : ''}
+      <button id="setup-next" class="btn-primary" style="flex:1">${isLast?'Start My Journey':'Continue'}</button>
+    </div>
+  `;
+
+  bindSetupNI();
+
+  if (el('setup-back')) el('setup-back').onclick = () => { setupStep--; renderSetupStep(); };
+  el('setup-next').onclick = () => {
+    if (setupStep === 0) {
+      setupData.name = (el('s-name') && el('s-name').value)||'';
+      setupData.smokingStartDate = (el('s-smoke-start') && el('s-smoke-start').value)||'';
+      setupData.quitStartDate = (el('s-quit-start') && el('s-quit-start').value)||today();
+      if (!setupData.name.trim()) { el('s-name').style.borderColor='var(--red)'; el('s-name').focus(); return; }
+    } else if (setupStep === 1) {
+      setupData.cigarettesPerDayBaseline = +el('s-cpd').value;
+      setupData.nicotinePerCigarette = +el('s-npcc').value;
+      setupData.cigarettePrice = +el('s-price').value;
+    } else {
+      setupData.vapeNicotineStrength = +el('s-vns').value;
+      setupData.dailyVapeUsage = +el('s-dvu').value;
+    }
+    if (isLast) {
+      profile = {...setupData};
+      DB.set('qp_profile', profile);
+      const root = document.getElementById('root');
+      root.innerHTML = '<div id="app"></div>';
+      el('nav').style.display = 'block';
+      ensureGoals();
+      render('dashboard');
+    } else {
+      setupStep++;
+      renderSetupStep();
+    }
+  };
+}
+
+function bindSetupNI() {
+  document.querySelectorAll('[data-ni-dec]').forEach(b => {
+    const id = b.dataset.niDec;
+    b.onclick = () => {
+      const inp = el(id); if(!inp) return;
+      inp.value = Math.max(+inp.min, parseFloat((+inp.value - +(inp.step||1)).toFixed(2)));
+      updateNicPreview();
+    };
+  });
+  document.querySelectorAll('[data-ni-inc]').forEach(b => {
+    const id = b.dataset.niInc;
+    b.onclick = () => {
+      const inp = el(id); if(!inp) return;
+      inp.value = Math.min(+inp.max, parseFloat((+inp.value + +(inp.step||1)).toFixed(2)));
+      updateNicPreview();
+    };
+  });
+  ['s-vns','s-dvu'].forEach(id => {
+    const inp = el(id);
+    if (inp) inp.oninput = updateNicPreview;
+  });
+}
+
+function updateNicPreview() {
+  const vns = el('s-vns'); const dvu = el('s-dvu');
+  const cpd = el('s-cpd'); const npc = el('s-npcc');
+  const prev = el('nic-preview');
+  if (!prev || !vns || !dvu) return;
+  const nicVape = (+vns.value * +dvu.value).toFixed(1);
+  const nicCig = (+((cpd && cpd.value)||setupData.cigarettesPerDayBaseline) * +((npc && npc.value)||setupData.nicotinePerCigarette)).toFixed(0);
+  prev.querySelector('p:nth-child(2)').textContent = nicVape + ' mg';
+  prev.querySelector('p:nth-child(3)').textContent = `vs ${nicCig} mg from ${(cpd && cpd.value)||setupData.cigarettesPerDayBaseline} cigarettes`;
+}
+
+// ─── Nav ──────────────────────────────────────────────────────────────────────
+document.querySelectorAll('nav button').forEach(b => {
+  b.onclick = () => {
+    if (b.dataset.tab === 'track') trackState = null; // reset on nav to track
+    render(b.dataset.tab);
+    window.scrollTo({top:0, behavior:'smooth'});
+  };
+});
+
+// ─── Boot ─────────────────────────────────────────────────────────────────────
+function boot() {
+  const loading = el('loading');
+  if (loading) loading.remove();
+  if (!profile) {
+    renderSetup();
+  } else {
+    const root = document.getElementById('root');
+    root.innerHTML = '<div id="app"></div>';
+    el('nav').style.display = 'block';
+    ensureGoals();
+    checkAchievements();
+    render('dashboard');
+  }
+}
+
+// Fire immediately if DOM already ready, otherwise wait
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', boot);
+} else {
+  boot();
+}
+</script>
+</body>
+</html>
